@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import {
   Card,
   CardHeader,
@@ -19,7 +19,7 @@ interface ResetFormData {
   confirmPassword: string;
 }
 
-export default function ResetPasswordClient() {
+function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -93,7 +93,9 @@ export default function ResetPasswordClient() {
                 {...register("password", { required: "Password wajib diisi" })}
               />
               {errors.password && (
-                <p className="text-sm text-red-500">{errors.password.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.password.message}
+                </p>
               )}
             </div>
             <div>
@@ -103,12 +105,14 @@ export default function ResetPasswordClient() {
                 type="password"
                 {...register("confirmPassword", {
                   required: "Konfirmasi wajib diisi",
-                  validate: (value) =>
+                  validate: (value: string) =>
                     value === watch("password") || "Password tidak cocok",
                 })}
               />
               {errors.confirmPassword && (
-                <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.confirmPassword.message}
+                </p>
               )}
             </div>
             <Button type="submit" className="w-full">
@@ -118,5 +122,19 @@ export default function ResetPasswordClient() {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+export default function ResetPasswordClient() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full max-w-md mx-auto mt-10 p-4 text-center">
+          Loading...
+        </div>
+      }
+    >
+      <ResetPasswordForm />
+    </Suspense>
   );
 }
