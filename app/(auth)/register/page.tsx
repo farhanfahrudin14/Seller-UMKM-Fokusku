@@ -89,8 +89,9 @@ export default function RegisterPage() {
         formData.append("document", data.document[0]);
       }
 
-      const response = await fetch("http://localhost:8000/api/umkm/register",
-        //`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/umkm/register`,
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/umkm/register`,
+      // const response = await fetch("http://localhost:8000/api/umkm/register",
+      //   //`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/umkm/register`,
         {
           method: "POST",
           body: formData, // ✅ Kirim sebagai FormData
