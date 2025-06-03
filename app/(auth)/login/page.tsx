@@ -145,7 +145,7 @@ function LoginForm() {
           </form>
           <p className="text-center mt-4">
             Belum punya akun?{" "}
-            <Link href="/register" className="text-primary hover:underline">
+            <Link href="/register" className="underline text-primary hover:text-blue-600">
               Daftar sekarang
             </Link>
           </p>
@@ -169,7 +169,7 @@ function LoginForm() {
             <div className="mt-4 flex justify-center space-x-4">
               <Button onClick={() => setPendingApproval(false)}>Tutup</Button>
               <a
-                href="https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20sudah%20mendaftar%20UMKM,%20mohon%20bantuannya%20untuk%20verifikasi."
+                href="https://wa.me/628122589748?text=Halo%20Admin,%20saya%20sudah%20mendaftar%20UMKM,%20mohon%20bantuannya%20untuk%20verifikasi."
                 target="_blank"
                 rel="noopener noreferrer"
               >

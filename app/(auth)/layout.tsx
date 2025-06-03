@@ -18,7 +18,7 @@ export default function AuthLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <main className="flex min-h-screen flex-col items-center justify-center p-24">
+          <main className="flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 md:px-12 lg:px-24">
             {children}
           </main>
         </ThemeProvider>
