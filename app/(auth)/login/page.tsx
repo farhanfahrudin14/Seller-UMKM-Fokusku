@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react"; // 👁️ Import icon mata
 
 interface LoginFormData {
   email: string;
@@ -30,15 +31,12 @@ function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [pendingApproval, setPendingApproval] = useState(false);
+  const [showPassword, setShowPassword] = useState(false); // 👁️ State untuk toggle password
   const router = useRouter();
-  const searchParams = useSearchParams(); // ✅ Pindahkan ini ke dalam Suspense jika dipakai langsung
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    // ✅ Pastikan hanya dipanggil setelah komponen telah di-mount
-    if (
-      typeof window !== "undefined" &&
-      searchParams.get("pending") === "true"
-    ) {
+    if (typeof window !== "undefined" && searchParams.get("pending") === "true") {
       setPendingApproval(true);
     }
   }, [searchParams]);
@@ -75,11 +73,8 @@ function LoginForm() {
         throw new Error(result.message || "Login gagal. Coba lagi.");
       }
 
-      // ✅ Simpan token ke localStorage dan Cookies
       localStorage.setItem("token", result.token);
       Cookies.set("token", result.token, { expires: 7 });
-
-      // ✅ Simpan data UMKM untuk akses selanjutnya
       localStorage.setItem("umkm", JSON.stringify(result.umkm));
 
       router.push("/dashboard");
@@ -119,15 +114,23 @@ function LoginForm() {
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                {...register("password", { required: "Password is required" })}
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  {...register("password", { required: "Password is required" })}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-2 top-2.5 text-muted-foreground"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
               {errors.password && (
-                <p className="text-sm text-red-500">
-                  {errors.password.message}
-                </p>
+                <p className="text-sm text-red-500">{errors.password.message}</p>
               )}
             </div>
             <div className="text-right">
@@ -152,7 +155,6 @@ function LoginForm() {
         </CardContent>
       </Card>
 
-      {/* 🔥 Popup jika akun masih Pending */}
       {pendingApproval && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50">
           <div className="bg-white p-6 rounded-lg shadow-md text-center">
@@ -164,7 +166,8 @@ function LoginForm() {
               digunakan.
             </p>
             <p className="text-gray-600 mt-1">
-              Hubungi admin untuk mempercepat proses verifikasi. Cek spam akun email anda secara berkala untuk mendapatkan pemberitahuan.
+              Hubungi admin untuk mempercepat proses verifikasi. Cek spam akun
+              email anda secara berkala untuk mendapatkan pemberitahuan.
             </p>
             <div className="mt-4 flex justify-center space-x-4">
               <Button onClick={() => setPendingApproval(false)}>Tutup</Button>
@@ -185,7 +188,6 @@ function LoginForm() {
   );
 }
 
-// 🔥 Bungkus `LoginForm` dalam Suspense untuk mengatasi error
 export default function LoginPage() {
   return (
     <Suspense fallback={<p>Loading...</p>}>
