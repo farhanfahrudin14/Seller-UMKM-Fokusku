@@ -71,8 +71,20 @@ export default function Dashboard() {
     return <div className="text-center p-6 text-red-500">UMKM Not Found</div>;
   }
 
+  const getGreeting = () => {
+  const hour = new Date().getHours();
+
+  if (hour >= 4 && hour < 12) return "Selamat pagi";
+  if (hour >= 12 && hour < 15) return "Selamat siang";
+  if (hour >= 15 && hour < 18) return "Selamat sore";
+  return "Selamat malam";
+};
+
   return (
     <div className="container mx-auto py-6 px-3">
+            <h1 className="text-2xl font-bold mb-4">
+        {getGreeting()}, {umkmDetails.name}! 👋
+      </h1>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
