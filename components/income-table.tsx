@@ -12,9 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2 } from "lucide-react";
-import { format, parse, parseISO } from "date-fns";
-
-// Ensure date-fns is installed by running: npm install date-fns
+import { format, parseISO } from "date-fns";
 
 interface IncomeEntry {
   id: string;
@@ -42,6 +40,7 @@ export function IncomeTable({
     key: "date",
     direction: "descending",
   });
+
   const [filter, setFilter] = useState("");
 
   const sortedEntries = [...incomeEntries].sort((a, b) => {
@@ -57,16 +56,19 @@ export function IncomeTable({
     return 0;
   });
 
-  const filteredEntries = sortedEntries.filter(
-    (entry) =>
-      entry.source.toLowerCase().includes(filter.toLowerCase()) ||
-      format(
-        parse(entry.date.split(" to ")[0], "yyyy-MM-dd", new Date()),
-        "MMMM yyyy"
-      )
-        .toLowerCase()
-        .includes(filter.toLowerCase())
+const filteredEntries = sortedEntries.filter((entry) => {
+  const lowerFilter = filter.toLowerCase();
+  const fullDate = format(parseISO(entry.date), "dd MMMM yyyy").toLowerCase();
+  const monthYear = format(parseISO(entry.date), "MMMM yyyy").toLowerCase();
+  const source = entry.source.toLowerCase();
+
+  return (
+    source.includes(lowerFilter) ||
+    fullDate.includes(lowerFilter) ||
+    monthYear.includes(lowerFilter)
   );
+});
+
 
   const requestSort = (key: keyof IncomeEntry) => {
     let direction: "ascending" | "descending" = "ascending";
@@ -79,7 +81,7 @@ export function IncomeTable({
   return (
     <div>
       <Input
-        placeholder="Filter berdasarkan tanggal atau bulan"
+        placeholder="Filter berdasarkan sumber atau bulan"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
         className="mb-4"
@@ -92,9 +94,9 @@ export function IncomeTable({
                 Tanggal
               </Button>
             </TableHead>
-             <TableHead>
+            <TableHead>
               <Button variant="ghost" onClick={() => requestSort("source")}>
-                Bulan
+                Sumber
               </Button>
             </TableHead>
             <TableHead>
@@ -102,27 +104,26 @@ export function IncomeTable({
                 Pendapatan
               </Button>
             </TableHead>
-
             <TableHead>Catatan</TableHead>
-            <TableHead>Actions</TableHead>
+            <TableHead>Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {filteredEntries.map((entry) => (
             <TableRow key={entry.id}>
-            <TableCell>{entry.source}</TableCell>
               <TableCell>
                 {entry.date
-                  ? format(parseISO(entry.date), "MMMM yyyy") // 🔥 Gunakan parseISO untuk safety
+                  ? format(parseISO(entry.date), "dd MMMM yyyy")
                   : "Invalid Date"}
               </TableCell>
+              <TableCell>{entry.source}</TableCell>
               <TableCell>
                 {new Intl.NumberFormat("id-ID", {
                   style: "currency",
                   currency: "IDR",
                 }).format(entry.amount)}
               </TableCell>
-              <TableCell>{entry.notes}</TableCell>
+              <TableCell>{entry.notes || "-"}</TableCell>
               <TableCell>
                 <div className="flex space-x-2">
                   <Button

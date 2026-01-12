@@ -35,7 +35,7 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
     ...(umkmId
       ? [{ icon: FileText, label: "UMKM Details", href: `/umkm/${umkmId}` }]
       : []), // 🔥 Jika `umkmId` belum ada, jangan tampilkan UMKM Details
-    { icon: DollarSign, label: "Income Management", href: "/income" },
+    { icon: DollarSign, label: "Manajemen Omset", href: "/income" },
   ];
 
   const handleLogout = async () => {

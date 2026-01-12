@@ -12,13 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { format, parse, isValid, isSameMonth, parseISO } from "date-fns";
-import { IncomeEntry } from "@/lib/types"; // Import tipe yang sudah benar
+import { format, parseISO, isValid } from "date-fns";
+import { IncomeEntry } from "@/lib/types";
 import { addIncomeEntry, editIncomeEntry } from "@/lib/api";
 
-// Definisi tipe untuk income entry
-
-// Definisi tipe untuk props dialog
 interface IncomeEntryDialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -34,18 +31,16 @@ export function IncomeEntryDialog({
   editingEntry,
   existingEntries,
 }: IncomeEntryDialogProps) {
-  const { register, handleSubmit, reset, setValue, watch } =
-    useForm<IncomeEntry>();
+  const { register, handleSubmit, reset, setValue } = useForm<IncomeEntry>();
 
   useEffect(() => {
     if (editingEntry) {
       const formattedDate =
         editingEntry.date && isValid(parseISO(editingEntry.date))
-          ? format(parseISO(editingEntry.date), "yyyy-MM")
+          ? format(parseISO(editingEntry.date), "yyyy-MM-dd") // ✅ pakai format lengkap
           : "";
       Object.keys(editingEntry).forEach((key) => {
         const typedKey = key as keyof IncomeEntry;
-
         setValue(
           typedKey,
           typedKey === "date" ? formattedDate : (editingEntry[typedKey] as any)
@@ -73,7 +68,7 @@ export function IncomeEntryDialog({
 
       reset();
       onClose(); // 🔥 Tutup dialog
-      window.location.reload(); // 🔥 Reload hanya setelah submit
+      window.location.reload(); // 🔥 Reload halaman setelah submit
     } catch (error) {
       console.error("Failed to submit income entry", error);
     }
@@ -81,8 +76,6 @@ export function IncomeEntryDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      {" "}
-      {/* ❌ Tidak ada reload di sini */}
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>
@@ -99,14 +92,17 @@ export function IncomeEntryDialog({
             />
           </div>
           <div>
-            <Label htmlFor="source">Tanggal</Label>
-            <Input id="source" {...register("source", { required: true })} />
+            <Label htmlFor="source">Sumber</Label>
+            <Input
+              id="source"
+              {...register("source", { required: true })}
+            />
           </div>
           <div>
-            <Label htmlFor="date">Bulan</Label>
+            <Label htmlFor="date">Tanggal</Label>
             <Input
               id="date"
-              type="month"
+              type="date"
               {...register("date", { required: true })}
             />
           </div>
